@@ -1,7 +1,7 @@
 # no-secure-api
 
 APIs inseguras para uso local em testes de segurança. Todas expõem o mesmo
-endpoint `GET /object/{id}` e consultam `base_objects`; cada API varia nas
+endpoint `GET /veiculo/{placa}` e consultam `veiculo`; cada API varia nas
 verificações de autenticação/autorização:
 
 | API | Porta local no Compose |

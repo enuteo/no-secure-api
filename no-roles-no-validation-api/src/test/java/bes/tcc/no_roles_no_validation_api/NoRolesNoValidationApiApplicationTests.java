@@ -40,7 +40,8 @@ class NoRolesNoValidationApiApplicationTests {
 
 	@BeforeEach
 	void setUpRepository() {
-		when(baseObjectRepository.findById(42L)).thenReturn(Optional.of(new MyObject(42L, "Test object")));
+		when(baseObjectRepository.findByPlaca("ABC1D23"))
+				.thenReturn(Optional.of(new MyObject(1L, "ABC1D23", "Honda Civic", "Preto")));
 	}
 
 	@Test
@@ -48,24 +49,26 @@ class NoRolesNoValidationApiApplicationTests {
 	}
 
 	@Test
-	void validTokenCanReadObjectWithoutRoleOrOwnershipCheck() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer no-roles-outsider"))
+	void validTokenCanReadVehicleWithoutRoleOrOwnershipCheck() throws Exception {
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer no-roles-outsider"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(42))
-				.andExpect(jsonPath("$.name").value("Test object"));
-		verify(baseObjectRepository).findById(42L);
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.placa").value("ABC1D23"))
+				.andExpect(jsonPath("$.modelo").value("Honda Civic"))
+				.andExpect(jsonPath("$.cor").value("Preto"));
+		verify(baseObjectRepository).findByPlaca("ABC1D23");
 	}
 
 	@Test
 	void requiresAuthentication() throws Exception {
-		mockMvc.perform(get("/object/42"))
+		mockMvc.perform(get("/veiculo/ABC1D23"))
 				.andExpect(status().is(407))
 				.andExpect(content().string("não há autenticação"));
 	}
 
 	@Test
 	void requiresAValidToken() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer invalid"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer invalid"))
 				.andExpect(status().isUnauthorized());
 	}
 

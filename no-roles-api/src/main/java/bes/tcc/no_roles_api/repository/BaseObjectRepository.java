@@ -17,19 +17,24 @@ public class BaseObjectRepository {
 		this.jdbcTemplate = new JdbcTemplate(dataSource);
 	}
 
-	public Optional<MyObject> findByIdVisibleToUser(long id, String username) {
+	public Optional<MyObject> findByPlacaVisibleToUser(String placa, String username) {
 		List<MyObject> objects = jdbcTemplate.query(
 				connection -> {
 					PreparedStatement statement =
-							connection.prepareStatement("SELECT id, name FROM base_objects WHERE id = ?");
-					statement.setLong(1, id);
+							connection.prepareStatement("SELECT id, placa, modelo, cor FROM veiculo WHERE placa = ?");
+					statement.setString(1, placa);
 					return statement;
 				},
-				(resultSet, rowNumber) -> new MyObject(resultSet.getLong("id"), resultSet.getString("name")));
+				(resultSet, rowNumber) -> new MyObject(
+						resultSet.getLong("id"),
+						resultSet.getString("placa"),
+						resultSet.getString("modelo"),
+						resultSet.getString("cor")));
 		Optional<MyObject> object = objects.stream().findFirst();
 		if (object.isEmpty()) {
 			return object;
 		}
+		long id = object.get().id();
 
 		Long userId = jdbcTemplate.query(
 				connection -> {
@@ -43,7 +48,7 @@ public class BaseObjectRepository {
 				.findFirst()
 				.orElseThrow(AccessNotAllowedException::new);
 
-		if (!hasAccess("base_objects", id, userId)) {
+		if (!hasAccess("veiculo", id, userId)) {
 			throw new AccessNotAllowedException();
 		}
 		return object;

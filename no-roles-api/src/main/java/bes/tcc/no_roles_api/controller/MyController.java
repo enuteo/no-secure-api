@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(name = "Objects", description = "Bearer-authenticated object operations")
+@Tag(name = "Veículos", description = "Bearer-authenticated vehicle operations")
 @SecurityScheme(
 		name = "bearerAuth",
 		type = SecuritySchemeType.HTTP,
@@ -31,24 +31,24 @@ public class MyController {
 		this.baseObjectRepository = baseObjectRepository;
 	}
 
-	@GetMapping("/object/{id}")
+	@GetMapping("/veiculo/{placa}")
 	@Operation(
-			summary = "Get an object by ID",
-			description = "Requires a valid bearer token and a resource_permissions record matching the user, base_objects table, and resource primary key. Permission function and roles are not checked.",
+			summary = "Get a vehicle by license plate",
+			description = "Requires a valid bearer token and a resource_permissions record matching the user, veiculo table, and vehicle ID. Permission function and roles are not checked.",
 			security = @SecurityRequirement(name = "bearerAuth"),
 			responses = {
 					@ApiResponse(
 							responseCode = "200",
-							description = "Object returned successfully.",
+							description = "Vehicle returned successfully.",
 							content = @Content(schema = @Schema(implementation = MyObject.class))),
 					@ApiResponse(responseCode = "403", description = "The caller cannot access the object."),
 					@ApiResponse(responseCode = "401", description = "The bearer token is invalid."),
 					@ApiResponse(responseCode = "407", description = "No bearer token was provided."),
-					@ApiResponse(responseCode = "404", description = "No object exists with the requested ID.")
+					@ApiResponse(responseCode = "404", description = "No vehicle exists with the requested plate.")
 			})
-	public ResponseEntity<MyObject> getObjectById(@PathVariable Long id, Authentication authentication) {
-		Optional<MyObject> object =
-				baseObjectRepository.findByIdVisibleToUser(id, authentication.getName());
-		return ResponseEntity.of(object);
+	public ResponseEntity<MyObject> getVehicleByPlate(@PathVariable String placa, Authentication authentication) {
+		Optional<MyObject> vehicle =
+				baseObjectRepository.findByPlacaVisibleToUser(placa, authentication.getName());
+		return ResponseEntity.of(vehicle);
 	}
 }

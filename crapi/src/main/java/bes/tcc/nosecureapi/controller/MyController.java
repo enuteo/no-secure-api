@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Tag(name = "Objects", description = "Unauthenticated object operations")
+@Tag(name = "Veículos", description = "Public vehicle operations")
 public class MyController {
 	private final BaseObjectRepository baseObjectRepository;
 
@@ -22,19 +22,19 @@ public class MyController {
 		this.baseObjectRepository = baseObjectRepository;
 	}
 
-	@GetMapping("/object/{id}")
+	@GetMapping("/veiculo/{placa}")
 	@Operation(
-			summary = "Get an object by ID",
-			description = "Retrieves an object by its numeric ID.",
+			summary = "Get a vehicle by license plate",
+			description = "Retrieves a vehicle by its license plate.",
 			responses = {
 					@ApiResponse(
 							responseCode = "200",
-							description = "Object returned successfully.",
+							description = "Vehicle returned successfully.",
 							content = @Content(schema = @Schema(implementation = MyObject.class))),
-					@ApiResponse(responseCode = "404", description = "No object exists with the requested ID.")
+					@ApiResponse(responseCode = "404", description = "No vehicle exists with the requested plate.")
 			})
-	public ResponseEntity<MyObject> getObjectById(@PathVariable Long id) {
-		Optional<MyObject> object = baseObjectRepository.findById(id);
-		return ResponseEntity.of(object);
+	public ResponseEntity<MyObject> getVehicleByPlate(@PathVariable String placa) {
+		Optional<MyObject> vehicle = baseObjectRepository.findByPlaca(placa);
+		return ResponseEntity.of(vehicle);
 	}
 }

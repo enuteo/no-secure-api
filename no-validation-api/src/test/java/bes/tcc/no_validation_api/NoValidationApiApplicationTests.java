@@ -44,9 +44,9 @@ class NoValidationApiApplicationTests {
 
 	@BeforeEach
 	void setUpRepository() {
-		when(baseObjectRepository.findByIdVisibleToUser(42L, "permitted-user"))
-				.thenReturn(Optional.of(new MyObject(42L, "Test object")));
-		when(baseObjectRepository.findByIdVisibleToUser(42L, "unpermitted-user"))
+		when(baseObjectRepository.findByPlacaVisibleToUser("ABC1D23", "permitted-user"))
+				.thenReturn(Optional.of(new MyObject(1L, "ABC1D23", "Honda Civic", "Preto")));
+		when(baseObjectRepository.findByPlacaVisibleToUser("ABC1D23", "unpermitted-user"))
 				.thenThrow(new AccessNotAllowedException());
 	}
 
@@ -55,38 +55,40 @@ class NoValidationApiApplicationTests {
 	}
 
 	@Test
-	void userWithReadActionCanReadObject() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer permitted-user"))
+	void userWithReadActionCanReadVehicle() throws Exception {
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer permitted-user"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(42))
-				.andExpect(jsonPath("$.name").value("Test object"));
-		verify(baseObjectRepository).findByIdVisibleToUser(42L, "permitted-user");
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.placa").value("ABC1D23"))
+				.andExpect(jsonPath("$.modelo").value("Honda Civic"))
+				.andExpect(jsonPath("$.cor").value("Preto"));
+		verify(baseObjectRepository).findByPlacaVisibleToUser("ABC1D23", "permitted-user");
 	}
 
 	@Test
 	void userWithoutReadActionIsForbidden() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer unpermitted-user"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer unpermitted-user"))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.detail").value("não tem permissão de acessar o recurso"));
-		verify(baseObjectRepository).findByIdVisibleToUser(42L, "unpermitted-user");
+		verify(baseObjectRepository).findByPlacaVisibleToUser("ABC1D23", "unpermitted-user");
 	}
 
 	@Test
 	void requiresAuthentication() throws Exception {
-		mockMvc.perform(get("/object/42"))
+		mockMvc.perform(get("/veiculo/ABC1D23"))
 				.andExpect(status().is(407))
 				.andExpect(content().string("não há autenticação"));
 	}
 
 	@Test
 	void requiresAValidToken() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token"))
 				.andExpect(status().isUnauthorized());
 	}
 
 	@Test
 	void rejectsAuthenticatedUserWithoutObjectRole() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer no-role"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer no-role"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(content().string("não autorizado a funcionalidade"));
 	}

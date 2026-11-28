@@ -27,7 +27,8 @@ class NoSecureApiApplicationTests {
 
 	@BeforeEach
 	void setUpRepository() {
-		when(baseObjectRepository.findById(42L)).thenReturn(Optional.of(new MyObject(42L, "Test object")));
+		when(baseObjectRepository.findByPlaca("ABC1D23"))
+				.thenReturn(Optional.of(new MyObject(1L, "ABC1D23", "Honda Civic", "Preto")));
 	}
 
 	@Test
@@ -35,16 +36,18 @@ class NoSecureApiApplicationTests {
 	}
 
 	@Test
-	void getsObjectWithoutAuthentication() throws Exception {
-		mockMvc.perform(get("/object/42"))
+	void getsVehicleWithoutAuthentication() throws Exception {
+		mockMvc.perform(get("/veiculo/ABC1D23"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(42))
-				.andExpect(jsonPath("$.name").value("Test object"));
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.placa").value("ABC1D23"))
+				.andExpect(jsonPath("$.modelo").value("Honda Civic"))
+				.andExpect(jsonPath("$.cor").value("Preto"));
 	}
 
 	@Test
-	void returnsNotFoundWhenObjectDoesNotExist() throws Exception {
-		mockMvc.perform(get("/object/99"))
+	void returnsNotFoundWhenVehicleDoesNotExist() throws Exception {
+		mockMvc.perform(get("/veiculo/NOPE123"))
 				.andExpect(status().isNotFound());
 	}
 }

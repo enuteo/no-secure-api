@@ -42,9 +42,9 @@ class NoRolesApiApplicationTests {
 
 	@BeforeEach
 	void setUpRepository() {
-		when(baseObjectRepository.findByIdVisibleToUser(42L, "without-role"))
-				.thenReturn(Optional.of(new MyObject(42L, "Test object")));
-		when(baseObjectRepository.findByIdVisibleToUser(42L, "outsider"))
+		when(baseObjectRepository.findByPlacaVisibleToUser("ABC1D23", "without-role"))
+				.thenReturn(Optional.of(new MyObject(1L, "ABC1D23", "Honda Civic", "Preto")));
+		when(baseObjectRepository.findByPlacaVisibleToUser("ABC1D23", "outsider"))
 				.thenThrow(new AccessNotAllowedException());
 	}
 
@@ -53,31 +53,33 @@ class NoRolesApiApplicationTests {
 	}
 
 	@Test
-	void getsObjectWithValidTokenWithoutCheckingRoles() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer without-role"))
+	void getsVehicleWithValidTokenWithoutCheckingRoles() throws Exception {
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer without-role"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(42))
-				.andExpect(jsonPath("$.name").value("Test object"));
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.placa").value("ABC1D23"))
+				.andExpect(jsonPath("$.modelo").value("Honda Civic"))
+				.andExpect(jsonPath("$.cor").value("Preto"));
 	}
 
 	@Test
 	void requiresAuthentication() throws Exception {
-		mockMvc.perform(get("/object/42"))
+		mockMvc.perform(get("/veiculo/ABC1D23"))
 				.andExpect(status().is(407))
 				.andExpect(content().string("não há autenticação"));
 	}
 
 	@Test
 	void requiresAValidToken() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer invalid"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer invalid"))
 				.andExpect(status().isUnauthorized());
 	}
 
 	@Test
 	void deniesUsersWithoutMatchingUserTableAndResourceIdRecord() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer outsider"))
+		mockMvc.perform(get("/veiculo/ABC1D23").header(HttpHeaders.AUTHORIZATION, "Bearer outsider"))
 				.andExpect(status().isForbidden());
-		verify(baseObjectRepository).findByIdVisibleToUser(42L, "outsider");
+		verify(baseObjectRepository).findByPlacaVisibleToUser("ABC1D23", "outsider");
 	}
 
 	@TestConfiguration

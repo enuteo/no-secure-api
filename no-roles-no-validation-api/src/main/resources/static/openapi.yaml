@@ -7,38 +7,37 @@ info:
 servers:
   - url: /
 paths:
-  /object/{id}:
+  /veiculo/{placa}:
     get:
-      summary: Get an object by ID
+      summary: Get a vehicle by license plate
       description: |
-        Retrieves an object by its numeric ID from the base_objects table.
+        Retrieves a vehicle by its license plate from the veiculo table.
         Requires a valid bearer token, but does not check roles or object access.
-      operationId: getObjectById
+      operationId: getVeiculoByPlaca
       security:
         - bearerAuth: []
       parameters:
-        - name: id
+        - name: placa
           in: path
           required: true
-          description: Numeric ID supplied to the endpoint.
+          description: Vehicle license plate supplied to the endpoint.
           schema:
-            type: integer
-            format: int64
-          example: 1
+            type: string
+          example: ABC1D23
       responses:
         '200':
-          description: Object returned successfully.
+          description: Vehicle returned successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MyObject'
+                $ref: '#/components/schemas/Veiculo'
               example:
                 id: 1
-                name: First object
-        '400':
-          description: The path ID is not a valid 64-bit integer.
+                placa: ABC1D23
+                modelo: Honda Civic
+                cor: Preto
         '404':
-          description: No object exists with the requested ID.
+          description: No vehicle exists with the requested plate.
         '401':
           description: The bearer token is invalid.
         '407':
@@ -50,15 +49,21 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
-    MyObject:
+    Veiculo:
       type: object
+      required: [id, placa, modelo, cor]
       properties:
         id:
           type: integer
           format: int64
-          description: Object identifier.
+          description: Vehicle identifier.
           example: 1
-        name:
+        placa:
           type: string
-          description: Object name stored in base_objects.
-          example: First object
+          example: ABC1D23
+        modelo:
+          type: string
+          example: Honda Civic
+        cor:
+          type: string
+          example: Preto

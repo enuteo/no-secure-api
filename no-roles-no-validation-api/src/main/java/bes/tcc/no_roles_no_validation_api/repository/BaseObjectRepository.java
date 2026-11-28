@@ -16,15 +16,19 @@ public class BaseObjectRepository {
 		this.jdbcTemplate = new JdbcTemplate(dataSource);
 	}
 
-	public Optional<MyObject> findById(long id) {
+	public Optional<MyObject> findByPlaca(String placa) {
 		List<MyObject> objects = jdbcTemplate.query(
 				connection -> {
 					PreparedStatement statement =
-							connection.prepareStatement("SELECT id, name FROM base_objects WHERE id = ?");
-					statement.setLong(1, id);
+							connection.prepareStatement("SELECT id, placa, modelo, cor FROM veiculo WHERE placa = ?");
+					statement.setString(1, placa);
 					return statement;
 				},
-				(resultSet, rowNumber) -> new MyObject(resultSet.getLong("id"), resultSet.getString("name")));
+				(resultSet, rowNumber) -> new MyObject(
+						resultSet.getLong("id"),
+						resultSet.getString("placa"),
+						resultSet.getString("modelo"),
+						resultSet.getString("cor")));
 		return objects.stream().findFirst();
 	}
 }
