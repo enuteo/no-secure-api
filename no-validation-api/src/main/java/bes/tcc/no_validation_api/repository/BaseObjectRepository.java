@@ -1,6 +1,7 @@
 package bes.tcc.no_validation_api.repository;
 
 import bes.tcc.no_validation_api.dto.MyObject;
+import bes.tcc.no_validation_api.exception.AccessNotAllowedException;
 import java.sql.PreparedStatement;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +17,7 @@ public class BaseObjectRepository {
 		this.jdbcTemplate = new JdbcTemplate(dataSource);
 	}
 
-	public Optional<MyObject> findById(long id) {
+	public Optional<MyObject> findByIdVisibleToUser(long id, String username) {
 		List<MyObject> objects = jdbcTemplate.query(
 				connection -> {
 					PreparedStatement statement =
@@ -25,6 +26,46 @@ public class BaseObjectRepository {
 					return statement;
 				},
 				(resultSet, rowNumber) -> new MyObject(resultSet.getLong("id"), resultSet.getString("name")));
-		return objects.stream().findFirst();
+		Optional<MyObject> object = objects.stream().findFirst();
+		if (object.isEmpty()) {
+			return object;
+		}
+
+		Long userId = jdbcTemplate.query(
+				connection -> {
+					PreparedStatement statement =
+							connection.prepareStatement("SELECT id FROM app_users WHERE username = ?");
+					statement.setString(1, username);
+					return statement;
+				},
+				(resultSet, rowNumber) -> resultSet.getLong("id"))
+				.stream()
+				.findFirst()
+				.orElseThrow(AccessNotAllowedException::new);
+
+		if (!hasPermission(userId, "READ")) {
+			throw new AccessNotAllowedException();
+		}
+		return object;
+	}
+
+	private boolean hasPermission(long userId, String action) {
+		List<Boolean> access = jdbcTemplate.query(
+				connection -> {
+					PreparedStatement statement =
+							connection.prepareStatement("""
+									SELECT EXISTS (
+										SELECT 1
+										FROM resource_permissions
+										WHERE user_id = ?
+										  AND permission = ?
+									)
+									""");
+					statement.setLong(1, userId);
+					statement.setString(2, action);
+					return statement;
+				},
+				(resultSet, rowNumber) -> resultSet.getBoolean(1));
+		return access.stream().findFirst().orElse(false);
 	}
 }

@@ -3,7 +3,7 @@ info:
   title: No Roles API
   version: 1.0.0
   description: |
-    Requires a valid bearer token and access to the object. Roles are not checked.
+    Requires a valid bearer token and a permission record matching the user, table, and resource ID. Roles and permission function are not checked.
 servers:
   - url: /
 paths:
@@ -12,7 +12,9 @@ paths:
       summary: Get an object by ID
       description: |
         Retrieves an object by its numeric ID from the base_objects table.
-        Requires a valid bearer token and access to the object. Roles are not checked.
+        Requires a valid bearer token and a resource_permissions record matching
+        user_id, table_name (base_objects), and resource_id (the primary key).
+        The permission function and roles are not checked.
       operationId: getObjectById
       security:
         - bearerAuth: []

@@ -3,7 +3,7 @@ info:
   title: No Validation API
   version: 1.0.0
   description: |
-    Requires a valid bearer token with the objectrole role. Object access is not checked.
+    Requires a valid bearer token with the objectrole role and any READ permission for the user.
 servers:
   - url: /
 paths:
@@ -12,7 +12,9 @@ paths:
       summary: Get an object by ID
       description: |
         Retrieves an object by its numeric ID from the base_objects table.
-        Requires a valid bearer token with the objectrole role. Object access is not checked.
+        Requires a valid bearer token with the objectrole role and a resource_permissions
+        record matching user_id and permission=READ. The table_name and resource_id
+        columns are not checked.
       operationId: getObjectById
       x-required-roles: [objectrole]
       security:
@@ -40,6 +42,8 @@ paths:
           description: The path ID is not a valid 64-bit integer.
         '404':
           description: No object exists with the requested ID.
+        '403':
+          description: The user has no access record for this resource.
         '401':
           description: The bearer token is invalid or does not have objectrole.
         '407':

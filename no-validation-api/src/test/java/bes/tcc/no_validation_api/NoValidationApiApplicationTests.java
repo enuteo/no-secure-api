@@ -1,12 +1,14 @@
 package bes.tcc.no_validation_api;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bes.tcc.no_validation_api.dto.MyObject;
+import bes.tcc.no_validation_api.exception.AccessNotAllowedException;
 import bes.tcc.no_validation_api.repository.BaseObjectRepository;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +32,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class NoValidationApiApplicationTests {
 	private static final Map<String, Map<String, Object>> TOKENS = Map.of(
-			"object-role-outsider", Map.of("realm_access", Map.of("roles", List.of("objectrole"))),
+			"permitted-user", Map.of("realm_access", Map.of("roles", List.of("objectrole"))),
+			"unpermitted-user", Map.of("realm_access", Map.of("roles", List.of("objectrole"))),
 			"no-role", Map.of("realm_access", Map.of("roles", List.of("user"))));
 
 	@Autowired
@@ -41,7 +44,10 @@ class NoValidationApiApplicationTests {
 
 	@BeforeEach
 	void setUpRepository() {
-		when(baseObjectRepository.findById(42L)).thenReturn(Optional.of(new MyObject(42L, "Test object")));
+		when(baseObjectRepository.findByIdVisibleToUser(42L, "permitted-user"))
+				.thenReturn(Optional.of(new MyObject(42L, "Test object")));
+		when(baseObjectRepository.findByIdVisibleToUser(42L, "unpermitted-user"))
+				.thenThrow(new AccessNotAllowedException());
 	}
 
 	@Test
@@ -49,11 +55,20 @@ class NoValidationApiApplicationTests {
 	}
 
 	@Test
-	void validObjectRoleCanReadAnyObjectRegardlessOfOwnership() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer object-role-outsider"))
+	void userWithReadActionCanReadObject() throws Exception {
+		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer permitted-user"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(42))
 				.andExpect(jsonPath("$.name").value("Test object"));
+		verify(baseObjectRepository).findByIdVisibleToUser(42L, "permitted-user");
+	}
+
+	@Test
+	void userWithoutReadActionIsForbidden() throws Exception {
+		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer unpermitted-user"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.detail").value("não tem permissão de acessar o recurso"));
+		verify(baseObjectRepository).findByIdVisibleToUser(42L, "unpermitted-user");
 	}
 
 	@Test
@@ -65,7 +80,7 @@ class NoValidationApiApplicationTests {
 
 	@Test
 	void requiresAValidToken() throws Exception {
-		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer invalid"))
+		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token"))
 				.andExpect(status().isUnauthorized());
 	}
 

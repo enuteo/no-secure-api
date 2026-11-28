@@ -13,12 +13,14 @@ verificações de autenticação/autorização:
 
 `crapi` não exige autenticação. As outras APIs exigem um JWT válido:
 
-- `no-roles-api`: verifica se o usuário tem acesso ao objeto pela hierarquia,
+- `no-roles-api`: verifica a existência de um registro em `resource_permissions`
+  que corresponda a `user_id`, `table_name` e `resource_id`, ignorando a função,
   sem validar roles.
 - `no-roles-no-validation-api`: valida o JWT, mas não confere roles nem acesso
   ao objeto.
-- `no-validation-api`: valida a role `objectrole`, mas não confere acesso ao
-  objeto.
+- `no-validation-api`: valida a role `objectrole` e exige qualquer permissão
+  `READ` para o usuário em `resource_permissions`, ignorando tabela e ID do
+  recurso.
 
 Use com a pilha Docker local configurada em `api-authtest`. Não exponha essas
 APIs em redes ou ambientes públicos.

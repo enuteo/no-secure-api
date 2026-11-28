@@ -74,7 +74,7 @@ class NoRolesApiApplicationTests {
 	}
 
 	@Test
-	void deniesUsersWithoutObjectAccessRegardlessOfRole() throws Exception {
+	void deniesUsersWithoutMatchingUserTableAndResourceIdRecord() throws Exception {
 		mockMvc.perform(get("/object/42").header(HttpHeaders.AUTHORIZATION, "Bearer outsider"))
 				.andExpect(status().isForbidden());
 		verify(baseObjectRepository).findByIdVisibleToUser(42L, "outsider");

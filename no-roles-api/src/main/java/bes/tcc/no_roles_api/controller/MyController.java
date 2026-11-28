@@ -34,7 +34,7 @@ public class MyController {
 	@GetMapping("/object/{id}")
 	@Operation(
 			summary = "Get an object by ID",
-			description = "Requires a valid bearer token and access to the object. Roles are not checked.",
+			description = "Requires a valid bearer token and a resource_permissions record matching the user, base_objects table, and resource primary key. Permission function and roles are not checked.",
 			security = @SecurityRequirement(name = "bearerAuth"),
 			responses = {
 					@ApiResponse(
